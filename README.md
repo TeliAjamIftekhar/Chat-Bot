@@ -1,8 +1,9 @@
 # LangChain Chatbot
 
-A Streamlit chat app that sends the conversation to a chat model through
-LangChain's OpenAI-compatible chat client. It supports OpenAI-compatible
-providers, including Groq.
+A Streamlit chat app with a LangChain agent that can answer general questions,
+search the web with Tavily, and look up current weather with Open-Meteo. The
+chat model uses LangChain's OpenAI-compatible client, including support for
+providers such as Groq.
 
 ## Requirements
 
@@ -10,6 +11,8 @@ providers, including Groq.
 - [uv](https://docs.astral.sh/uv/) for dependency and environment management
 - Docker, if running the container
 - An API key from the model provider
+- A Tavily API key to enable web search (optional; web search is disabled
+  without it)
 
 ## Configuration
 
@@ -20,15 +23,22 @@ The app reads these environment variables:
 | `OPENAI_API_KEY` | Yes | Provider API key. The app stops with an error if it is missing. |
 | `OPENAI_MODEL` | No | `openai/gpt-oss-120b` |
 | `OPENAI_BASE_URL` | No | If omitted and the key starts with `gsk_`, the app uses Groq's OpenAI-compatible endpoint. Otherwise the LangChain client default is used. |
+| `TAVILY_API_KEY` | No | Enables agent web search. Without it, chat and weather remain available. |
 
 For local development, create a `.env` file in the project directory:
 
 ```dotenv
 OPENAI_API_KEY=replace_with_your_provider_api_key
+TAVILY_API_KEY=replace_with_your_tavily_api_key
 # Optional for an OpenAI-compatible provider:
 # OPENAI_BASE_URL=https://api.example.com/v1
 # OPENAI_MODEL=your-model-name
 ```
+
+Web search uses Tavily's API. Create a key in the Tavily dashboard and check
+its current free-tier quota and terms. Weather lookup uses Open-Meteo
+geocoding and forecast APIs; no API key is configured by this app for those
+requests. Check Open-Meteo's current usage terms for your use case.
 
 Never commit `.env` or put API keys in the Docker image. The repository's
 `.gitignore` and `.dockerignore` exclude `.env`. If a key is accidentally
@@ -45,6 +55,12 @@ uv run streamlit run main.py
 
 Open [http://localhost:8501](http://localhost:8501). To stop the app, press
 `Ctrl+C` in the terminal.
+
+Run the focused tool tests with:
+
+```powershell
+uv run python -m unittest discover -s tests
+```
 
 ## Run with Docker
 
